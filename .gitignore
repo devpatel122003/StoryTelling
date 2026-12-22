@@ -1,5 +1,21 @@
-.env
 .env.*
 !.env.example
 uploads/
 combined_audio.wav
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Runtime audio files
+uploads/
+combined_audio.wav
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
