@@ -8,4 +8,10 @@ Flask prototype that narrates short genre stories through PlayHT voice cloning a
 
 Use Python 3.11 with FFmpeg on PATH for audio conversion. In a fresh virtual environment run `python -m pip install -r requirements.txt`. Copy [.env.example](.env.example) to `.env` or set `USER_ID` and `API_KEY` in your shell for PlayHT authentication. Run `python app.py` and open http://127.0.0.1:5000/ to inspect the interface.
 
-Uploading the multipart field `audio_file` to `POST /upload_audio` starts voice cloning. The story request goes to `POST /generate_story`, where the app selects text and requests speech. Only use recordings with explicit consent for cloning and external processing. Requests can incur charges. Check provider retention and deletion separately if a request fails. Keep the debug server local.
+## Recording lifecycle
+
+1. Each POST to `/upload_audio` saves the multipart field `audio_file` under its submitted filename and returns the filename. The next step expects four files named `answer_1.wav` through `answer_4.wav` in `uploads/`.
+2. A POST to `/generate_story` with `{"genre":"fantasy"}` combines the clips and deletes each input as it goes. It then requests cloning and speech synthesis. A successful response contains MPEG audio.
+3. The handler attempts to delete the remote voice and combined recording. Check provider retention separately after failures. Only use recordings with explicit consent for cloning and external processing. Requests can incur charges.
+
+Keep the debug server local. Concurrent sessions share filenames and can overwrite each other’s recordings. The [Dockerfile](Dockerfile) runs Gunicorn on port 8000. For a single-user preview, build with `docker build -t story-local .` and run `docker run --rm --env-file ../story.env -p 127.0.0.1:8000:8000 story-local`. Keep secrets and recordings outside the build context.

@@ -1,3 +1,5 @@
 .env
 .env.*
 !.env.example
+uploads/
+combined_audio.wav
