@@ -8,6 +8,26 @@ Flask prototype that narrates short genre stories through PlayHT voice cloning a
 
 Use Python 3.11 with FFmpeg on PATH for audio conversion. In a fresh virtual environment run `python -m pip install -r requirements.txt`. Copy [.env.example](.env.example) to `.env` or set `USER_ID` and `API_KEY` in your shell for PlayHT authentication. Run `python app.py` and open http://127.0.0.1:5000/ to inspect the interface.
 
+## Start with the browser or the API
+
+| Goal | Guide |
+| --- | --- |
+| Record a story | [Browser template](templates/) and [client assets](static/) |
+| Submit the four recordings using HTTP | [API examples](docs/API.md) |
+| Understand local files and provider calls | [Architecture](docs/ARCHITECTURE.md) |
+| Check container startup and timeouts | [Deployment](docs/DEPLOYMENT.md) |
+| Diagnose missing clips or failed synthesis | [Troubleshooting](docs/TROUBLESHOOTING.md) |
+
+## Check the interface without sending audio
+
+After startup, request the home page locally.
+
+```sh
+curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:5000/
+```
+
+A 200 response confirms that Flask can render the interface. It leaves audio decoding, microphone permissions and provider access untested. To diagnose a failed narration, first check that all four numbered files exist before the generation request. After a partial failure, inspect the upload directory again before retrying because some inputs may already have been consumed.
+
 ## Recording lifecycle
 
 1. Each POST to `/upload_audio` saves the multipart field `audio_file` under its submitted filename and returns the filename. The next step expects four files named `answer_1.wav` through `answer_4.wav` in `uploads/`.
