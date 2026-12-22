@@ -135,6 +135,16 @@ docker run --rm -p 8000:8000 --env-file .env storytelling
 
 Then open <http://localhost:8000>. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for hosting notes, including why you should raise Gunicorn's worker timeout.
 
+## Check the interface without sending audio
+
+After startup, request the home page locally.
+
+```sh
+curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:5000/
+```
+
+A 200 response confirms that Flask can render the interface. It leaves audio decoding, microphone permissions and provider access untested. To diagnose a failed narration, first check that all four numbered files exist before the generation request. After a partial failure, inspect the upload directory again before retrying because some inputs may already have been consumed.
+
 ## Documentation
 
 | Doc | What it covers |
